@@ -7,7 +7,7 @@ name = "retigate"
 version = "0.1.0"
 description = "RetiGate: A Training-Free Bio-Inspired Motion-Saliency Pre-Filter for Foveated Object Detection"
 authors = [
-    {name = "Shivam", email = "shivam@example.com"},
+    {name = "Anonymous"},
 ]
 dependencies = [
     "numpy",

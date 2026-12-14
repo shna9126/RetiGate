@@ -142,10 +142,15 @@ def main():
         index=False,
         float_format=lambda x: f"{x:.2f}"
     ))
-    df.to_csv(
-        'results/table_fallback_analysis.csv',
-        index=False
-    )
+    # Provenance header so tau, use_vos_active, git and torch are auditable.
+    from retigate.utils.provenance import git_hash
+    stamp = RetinaCore.golden_baseline().stamp()
+    prov = {**stamp, "git": git_hash(Path("."))}
+    out = Path('results/table_fallback_analysis.csv')
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w") as f:
+        f.write("# " + ", ".join(f"{k}={v}" for k, v in prov.items()) + "\n")
+    df.to_csv(out, index=False, mode="a")
 
     # Key operating points
     print("\n\nKEY OPERATING POINTS FOR PAPER:")

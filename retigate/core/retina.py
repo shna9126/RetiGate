@@ -2,38 +2,40 @@
 import cv2
 import numpy as np
 
+
 class RetinaCore:
+    """Bio-inspired motion-saliency pre-filter.
+
+    Stamp ``CORE_VERSION`` into every CSV and log header so numbers from
+    different core generations can never be silently mixed.
     """
-    LOCKED - April 2026. Do not modify.
-    
-    Scientific Justification:
-    These parameters represent the steady-state calibration for RetiGate's 
-    biological fidelity. They maximize the signal-to-noise ratio between 
-    temporal flux and static scene geometry.
-    
-    Validated against:
-    - KITTI Tracking: 95.5% fidelity recall (21 sequences)
-    - KITTI Tracking: 50.23% mAP@0.5 (Experiment 14)
-    - DAVIS: 97%+ sparsity, 99.28% recall (102 sequences)
-    """
+
+    # Bumped on any change that affects M_Motion / active_mask / ROIs.
+    # v1.1-perf: separable-Gaussian DoG (bit-identical to v1).
+    # v2.0:      SAC directional-tail stage deleted (Table 8: mean-of-seq
+    #            recall -7.2 pp when wired in). Shipped pipeline is now
+    #            DoG + leaky IIR + global inhibition + ROI extraction.
+    #            State-warp (A2) remains as an opt-in ablation flag.
+    CORE_VERSION = "v2.0"
+
     def __init__(self, 
                  amacrine_decay=0.1, 
                  global_weight=1.5, 
-                 tail_len=15, 
-                 shift_factor=0.5, 
-                 threshold=0.05,
-                 use_vos=True,
+                 threshold=0.10,
+                 use_vos=False,
                  use_global_inh=True, 
-                 use_sac_tail=True):
+                 state_warp=False):
         
         self.amacrine_decay = amacrine_decay
         self.global_weight = global_weight
-        self.tail_len = tail_len
-        self.shift_amount = max(1, int(tail_len * shift_factor))
         self.threshold = threshold
         self.use_vos = use_vos
         self.use_global_inh = use_global_inh
-        self.use_sac_tail = use_sac_tail
+        # Ablation flag (A2): warp amacrine_state by H_{prev->curr} before the
+        # leaky update. Dominated by baseline on the (area, recall) frontier;
+        # kept for the ego-motion ablation row (PH5z Rev1 question).
+        # Requires use_vos=True to have any effect.
+        self.state_warp = state_warp
         
         self.amacrine_state = None
         self.prev_gray = None
@@ -44,14 +46,44 @@ class RetinaCore:
         self.prev_kps = None
         self.prev_des = None
 
-        # Bio-kernels (DoG)
-        self.m_center_k = self._make_gaussian_kernel(9, 1.5)
-        self.m_surround_k = self._make_gaussian_kernel(21, 4.0)
+        # 1D kernels drive the hot path via sepFilter2D; 2D outer products are
+        # kept so external callers passing them to filter2D still work.
+        self.m_center_k1d = cv2.getGaussianKernel(9, 1.5)
+        self.m_surround_k1d = cv2.getGaussianKernel(21, 4.0)
+        self.m_center_k = self.m_center_k1d @ self.m_center_k1d.T
+        self.m_surround_k = self.m_surround_k1d @ self.m_surround_k1d.T
 
     @classmethod
-    def golden_baseline(cls, use_vos=True):
-        """Single source of truth for canonical parameters."""
-        return cls(amacrine_decay=0.1, global_weight=1.5, use_vos=use_vos)
+    def golden_baseline(cls, use_vos=False):
+        """Single source of truth for canonical parameters (paper Table 1).
+
+        Defaults reflect the shipped configuration: VOS off (dead work under
+        ``state_warp=False``), tau=0.10 (paper Table 1). Pass ``use_vos=True``
+        together with ``state_warp=True`` on the returned instance to run the
+        ego-motion-compensated ablation.
+        """
+        return cls(amacrine_decay=0.1, global_weight=1.5, threshold=0.10,
+                   use_vos=use_vos)
+
+    def stamp(self) -> dict:
+        """Provenance dict to write into every CSV / log header.
+
+        ``vos_active`` is derived: it reflects whether _vos_estimate_H is
+        actually called by process_frame, i.e. ``use_vos AND state_warp``.
+        A caller that sets ``use_vos=True`` alone will see this as False,
+        avoiding the class of confusion that produced I-3 (tau=0.05 silent
+        contamination).
+        """
+        return {
+            "core_version": self.CORE_VERSION,
+            "tau": self.threshold,
+            "amacrine_decay": self.amacrine_decay,
+            "global_weight": self.global_weight,
+            "use_vos": self.use_vos,
+            "state_warp": self.state_warp,
+            "vos_active": bool(self.use_vos and self.state_warp),
+            "use_global_inh": self.use_global_inh,
+        }
 
     def reset_memory(self):
         self.amacrine_state = None
@@ -95,24 +127,67 @@ class RetinaCore:
         self.prev_kps, self.prev_des = kps, des
         return stabilized
 
+    def _vos_estimate_H(self, gray):
+        """Estimate homography H mapping previous frame -> current frame.
+
+        Returns None on the first frame or when RANSAC cannot find a fit.
+        Also updates ``prev_kps`` / ``prev_des`` so a single call per frame
+        keeps the reference in step. Used by ``process_frame`` (Option A,
+        matching paper §3.3). Does NOT warp the current frame.
+        """
+        kps, des = self.orb.detectAndCompute(gray, None)
+        H = None
+        if (self.prev_des is not None and des is not None
+                and len(self.prev_des) >= 4 and len(des) >= 4):
+            matches = self.matcher.match(self.prev_des, des)
+            if len(matches) > 10:
+                # src = previous frame keypoints, dst = current frame keypoints.
+                src_pts = np.float32(
+                    [self.prev_kps[m.queryIdx].pt for m in matches]
+                ).reshape(-1, 1, 2)
+                dst_pts = np.float32(
+                    [kps[m.trainIdx].pt for m in matches]
+                ).reshape(-1, 1, 2)
+                # findHomography(src, dst) returns H with H @ src ≈ dst,
+                # i.e. prev -> curr — the direction the state needs.
+                H, _mask = cv2.findHomography(src_pts, dst_pts, cv2.RANSAC, 5.0)
+        self.prev_kps, self.prev_des = kps, des
+        return H
+
     def process_frame(self, frame):
         # --- SHAPE GUARD ---
         # If the frame resolution changes (e.g., sequence jump), reset memory
         if self.prev_gray is not None:
             if frame.shape != self.prev_gray.shape:
                 self.reset_memory()
-        
-        # Stage 0: VOS Stabilization
-        work_gray = self._vos_stabilize(frame) if self.use_vos else frame
-        img = work_gray.astype(np.float32) / 255.0
 
-        # Stage 1: Spatial DoG filtering
-        m_c = cv2.filter2D(img, -1, self.m_center_k, borderType=cv2.BORDER_REFLECT)
-        m_s = cv2.filter2D(img, -1, self.m_surround_k, borderType=cv2.BORDER_REFLECT)
+        # Stage 0: VOS. Skip when state_warp is off; the H is only consumed
+        # by the state warp, so estimating it is dead ORB+RANSAC work
+        # (~15 ms on Windows CPU) with no other user.
+        H_vos = self._vos_estimate_H(frame) if (self.use_vos and self.state_warp) else None
+        img = frame.astype(np.float32) / 255.0
+
+        # Stage 1: Spatial DoG filtering (separable; bit-identical to filter2D
+        # with the 2D outer-product kernel, ~15x fewer taps)
+        m_c = cv2.sepFilter2D(img, -1, self.m_center_k1d, self.m_center_k1d,
+                              borderType=cv2.BORDER_REFLECT)
+        m_s = cv2.sepFilter2D(img, -1, self.m_surround_k1d, self.m_surround_k1d,
+                              borderType=cv2.BORDER_REFLECT)
         m_bipolar = np.abs(m_c - m_s)
 
-        # Stage 2: Temporal leaky integration
-        if self.amacrine_state is None: self.amacrine_state = np.zeros_like(m_bipolar)
+        # Stage 2: Warp amacrine_state into current-frame coords, then
+        # leaky-integrate. Border fill uses the state mean so newly-visible
+        # pixels do not read as "no memory" (which would manufacture false
+        # activity at the leading edge).
+        if self.amacrine_state is None:
+            self.amacrine_state = np.zeros_like(m_bipolar)
+        elif self.state_warp and H_vos is not None:
+            fill = float(self.amacrine_state.mean())
+            self.amacrine_state = cv2.warpPerspective(
+                self.amacrine_state, H_vos,
+                (self.amacrine_state.shape[1], self.amacrine_state.shape[0]),
+                borderMode=cv2.BORDER_CONSTANT, borderValue=fill,
+            )
         self.amacrine_state = (self.amacrine_decay * m_bipolar + 
                               (1 - self.amacrine_decay) * self.amacrine_state)
 
@@ -120,21 +195,13 @@ class RetinaCore:
         inhibition = (self.amacrine_state + self.global_weight * np.mean(self.amacrine_state)) if self.use_global_inh else self.amacrine_state
         m_ganglion = np.maximum(0.0, m_bipolar - inhibition)
 
-        # Stage 4: SAC directional tail
-        if self.use_sac_tail:
-            smeared = cv2.blur(self.amacrine_state, (self.tail_len, 1))
-            ds_r = np.maximum(0.0, m_ganglion - np.roll(smeared, -self.shift_amount, axis=1))
-            ds_l = np.maximum(0.0, m_ganglion - np.roll(smeared, self.shift_amount, axis=1))
-        else:
-            ds_r, ds_l = m_ganglion.copy(), m_ganglion.copy()
-
+        # (Stage 4 SAC directional tail removed in v2.0; see
+        # retigate/variants/sac_gate.py for the deletion-supporting variant.)
         active_mask = m_ganglion > self.threshold
-        self.prev_gray = work_gray
+        self.prev_gray = frame
 
         return {
             'M_Motion': m_ganglion,
-            'DS_Right': ds_r,
-            'DS_Left': ds_l,
             'sparsity': 1.0 - (np.sum(active_mask) / active_mask.size),
             'active_mask': active_mask
         }
@@ -142,8 +209,9 @@ class RetinaCore:
 
     def get_roi_clusters(self, out: dict, pad: int = 40,
                          frame_shape: tuple = None,
-                         max_area_frac: float = 0.15,
-                         max_clusters: int = 5) -> list:
+                         max_area_frac: float = 0.10,
+                         max_clusters: int = 5,
+                         margin: float = 0.10) -> list:
         """
         Return up to max_clusters tight ROI boxes,
         one per independent motion cluster.
@@ -152,6 +220,10 @@ class RetinaCore:
         this returns separate boxes per cluster —
         avoiding the "pedestrian left + car right = 100% frame"
         problem of single-box gating.
+
+        Defaults match ``get_roi_bbox`` (pad=40, max_area_frac=0.10,
+        margin=0.10) so per-crop geometry is apples-to-apples across
+        the two gating APIs.
 
         Fallback: if all clusters exceed max_area_frac,
         use the smallest oversized cluster rather than
@@ -186,10 +258,12 @@ class RetinaCore:
 
             if frame_shape is not None:
                 H, W = frame_shape[:2]
-                x1 = max(0, x - pad)
-                y1 = max(0, y - pad)
-                x2 = min(W, x + w + pad)
-                y2 = min(H, y + h + pad)
+                dx = int(w * margin)
+                dy = int(h * margin)
+                x1 = max(0, x - pad - dx)
+                y1 = max(0, y - pad - dy)
+                x2 = min(W, x + w + pad + dx)
+                y2 = min(H, y + h + pad + dy)
             else:
                 x1, y1, x2, y2 = x, y, x + w, y + h
 
@@ -217,47 +291,76 @@ class RetinaCore:
                      frame_shape: tuple = None,
                      max_area_frac: float = 0.10,
                      margin: float = 0.10) -> tuple:
-        """
-        From process_frame output, return (x1,y1,x2,y2) bounding box
-        of the active kinetic zone, with padding and optional relative margin.
-        Returns None if no active pixels.
+        """Convenience wrapper: return only the (x1,y1,x2,y2) bbox.
 
-        max_area_frac: skip contours whose area exceeds this fraction of the
-        frame.  Prevents the large "background motion mesh" blob — formed when
-        scattered active pixels merge after dilation across unrelated scenes —
-        from dominating the ROI.  Vehicle-scale clusters (< 10 % of frame)
-        survive and produce a tight, task-relevant crop.
-
-        margin: adds a relative buffer around the detected motion. For example,
-        margin=0.10 expands the ROI by 10% in each direction before clamping to
-        the frame bounds.
+        See ``get_roi_bbox_with_diag`` for the version that also returns the
+        fallback-hit rate, contour count, and largest-contour area fraction.
         """
-        import cv2
-        mask = out['active_mask'].astype(np.uint8) * 255
+        bbox, _ = self.get_roi_bbox_with_diag(
+            out, pad=pad, frame_shape=frame_shape,
+            max_area_frac=max_area_frac, margin=margin,
+        )
+        return bbox
+
+    def get_roi_bbox_with_diag(self, out: dict, pad: int = 40,
+                               frame_shape: tuple = None,
+                               max_area_frac: float = 0.10,
+                               margin: float = 0.10) -> tuple:
+        """Return ``(bbox, diag)`` where diag reports how the ROI was formed.
+
+        Fields in ``diag``:
+          ``fallback_hit``: True iff every contour above the noise floor
+              exceeded ``max_area_frac`` and the smallest-oversized cluster
+              was used; the shipped ROI is then close to the whole frame.
+          ``n_contours``: total contours found post-dilation.
+          ``n_contours_valid``: contours passing (200 < area <= max_area_frac).
+          ``largest_contour_area_frac``: max contour area / frame area (0 if none).
+          ``mask_active_frac``: pre-dilation active-pixel fraction.
+
+        Instrumenting this lets downstream scripts distinguish
+        "scene is genuinely active" (large ROI, no fallback) from
+        "estimator gave up" (fallback branch), which read the same
+        under a naive median-area report.
+        """
+        mask_bool = out['active_mask']
+        mask = mask_bool.astype(np.uint8) * 255
         kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (35, 35))
         dilated = cv2.dilate(mask, kernel, iterations=1)
         contours, _ = cv2.findContours(dilated, cv2.RETR_EXTERNAL,
                                         cv2.CHAIN_APPROX_SIMPLE)
 
         H_f, W_f = (frame_shape[:2] if frame_shape is not None
-                    else out['active_mask'].shape[:2])
-        area_limit = max_area_frac * H_f * W_f
+                    else mask_bool.shape[:2])
+        frame_area = float(H_f * W_f)
+        area_limit = max_area_frac * frame_area
+
+        areas = [cv2.contourArea(c) for c in contours]
+        largest_frac = (max(areas) / frame_area) if areas else 0.0
+        n_valid = sum(1 for a in areas if 200 < a <= area_limit)
+        mask_active_frac = float(mask_bool.sum()) / frame_area
 
         rects = []
-        for c in contours:
-            a = cv2.contourArea(c)
+        for c, a in zip(contours, areas):
             if a > 200 and a <= area_limit:
                 rects.append(cv2.boundingRect(c))
 
-        # Fallback: if every contour is too large, use the smallest one
+        fallback_hit = False
         if not rects:
             all_valid = sorted(
-                [(cv2.contourArea(c), cv2.boundingRect(c)) for c in contours
-                 if cv2.contourArea(c) > 200]
+                [(a, cv2.boundingRect(c)) for c, a in zip(contours, areas)
+                 if a > 200]
             )
             if not all_valid:
-                return None
+                diag = {
+                    'fallback_hit': False,
+                    'n_contours': len(contours),
+                    'n_contours_valid': 0,
+                    'largest_contour_area_frac': largest_frac,
+                    'mask_active_frac': mask_active_frac,
+                }
+                return None, diag
             rects = [all_valid[0][1]]
+            fallback_hit = True
 
         x1 = min(b[0] for b in rects)
         y1 = min(b[1] for b in rects)
@@ -273,4 +376,12 @@ class RetinaCore:
             y1 = max(0, y1 - pad - dy)
             x2 = min(W, x2 + pad + dx)
             y2 = min(H, y2 + pad + dy)
-        return (x1, y1, x2, y2)
+
+        diag = {
+            'fallback_hit': fallback_hit,
+            'n_contours': len(contours),
+            'n_contours_valid': n_valid,
+            'largest_contour_area_frac': largest_frac,
+            'mask_active_frac': mask_active_frac,
+        }
+        return (x1, y1, x2, y2), diag

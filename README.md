@@ -41,7 +41,7 @@ The 0.30 px threshold was selected on validation sequences. The plot is regenera
 | YOLO11m | 59.54 | 58.50 | 98.24% |
 | RT-DETR-L | 65.19 | 63.46 | 97.35% |
 
-See [multi-detector evidence](results/ivc/hardware/table_multi_model_map.csv).
+Experiment 37 uses class-agnostic mAP and a different ROI/fallback harness; these results are not directly comparable to the class-aware Experiment 47 at 1248. See [multi-detector evidence](results/ivc/hardware/table_multi_model_map.csv).
 
 </details>
 
@@ -98,7 +98,7 @@ python experiments/06_Baselines/37_multi_model_map.py --models yolo11n yolo11m r
 python experiments/03_Efficiency_Evaluations/36_dataset_efficiency.py --models yolo11m --split test --imgsz 640 --warmup 10 --per-seq
 ```
 
-See the [experiment index](experiments/README.md) for additional analyses. Original results are kept separate from regenerated outputs.
+See the [experiment index](experiments/README.md) for additional analyses. Original results are kept separate from regenerated outputs. The older Experiment 14 uses an additional 10% proportional ROI margin; the final Experiment 47 uses fixed 40-pixel padding only. See the [protocol comparison](docs/IVC_REPRODUCIBILITY.md).
 
 ## Repository guide
 

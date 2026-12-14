@@ -1,0 +1,5 @@
+# Archived experiment summaries
+
+Source: original Colab results export, August 16, 2026. The dataset-efficiency file is an aggregate-row extract (ALL), not the full original file; the other three tables are transcribed from the complete original CSV contents. No measurements were rerun or invented. Original provenance headers are retained where available. The source logs report `git=nogit`, so they do not prove an exact historical commit. GPU metadata from the dense-reference logs: Tesla T4, PyTorch 2.11.0+cu128, Ultralytics 8.4.120, FP16, YOLO11m weight SHA-256 prefix d5ffc1a67495. RT-DETR-L prefix 6de60b10d4bc appears in the detector-agnosticism export. The earlier 96.84% accuracy audit is superseded by the 95.13% dilation audit at 1248. The original frame-level logs are not yet included here.
+
+Important discrepancy: the current Experiment 36 source defines active ROI as less than 95% of image area, whereas manuscript Table 4 labels the 30.3% active-frame statistic as ROI < 99%. The historical CSV does not record this cutoff. Do not claim the cutoff has been verified until reconciled with the original run or a new explicitly documented run.

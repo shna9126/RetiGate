@@ -1,0 +1,3 @@
+# core_version=v2.0, tau=0.1, amacrine_decay=0.1, global_weight=1.5, use_vos=False, state_warp=False, vos_active=False, use_global_inh=True, git=nogit, imgsz=640, device=cuda, split=test, models=yolo11m, torch=2.11.0+cu128
+model,seq,frames,active_%,dense_ms,sparse_inf_ms,sensing_ms,spd_inf,spd_serial,spd_pipe
+yolo11m,ALL,6009,30.287901481111668,16.210399962399997,15.902145043727185,8.400315397966917,1.019384486673036,0.6670271103327835,1.0192745911913246

@@ -1,48 +1,45 @@
 # RetiGate
 
-RetiGate is a bio-inspired motion-saliency pre-filter for object detection, modelled on the retinal circuitry of direction-selective ganglion cells. It suppresses static background content and focuses downstream detectors on kinetic regions, reducing compute and improving detection efficiency on moving objects.
+**Motion Gives Boundaries, Not Extent**
 
-## Setup
+RetiGate is a training-free, retina-inspired motion-saliency front end for object detection. It investigates when temporal visual signals can restrict detector computation to regions of interest without substantially degrading detection accuracy, and where motion-based gating fails to recover object extent.
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
-pip install -e .
-```
+## Method
 
-Or with Make:
+The v2 research implementation uses four stages: difference-of-Gaussians spatial filtering, leaky temporal integration, global inhibition, and connected-component ROI extraction. The canonical configuration uses a threshold of 0.10, temporal integration coefficient of 0.1 and global inhibition weight of 1.5. Ego-motion compensation is retained for ablation rather than enabled in the default runtime path.
 
-```bash
-make setup
-```
+## Reported experimental findings
 
-## Dataset Download
+The following are manuscript-reported results, not a claim that this branch has been independently reproduced.
 
-```bash
-make data
-```
+| Evaluation | Result |
+| --- | ---: |
+| KITTI ground-truth containment | 95.68% |
+| KITTI dense mAP@0.5 (YOLO11m, 1248) | 44.92% |
+| KITTI gated mAP@0.5 (same detector and resolution) | 42.73% |
+| KITTI mAP retention | 95.13% |
+| DAVIS 2017 IoG recall | 94.6% |
+| Middlebury IoG recall | 36.8% |
 
-This prints instructions for downloading KITTI Flow 2015, DAVIS 2017, Middlebury Other, and KITTI-MoSeg. Datasets are not auto-downloaded due to license requirements.
+The KITTI detection audit covers 14 held-out sequences, 5,835 frames and 36,253 annotated objects at confidence 0.40. At input size 640, manuscript-reported retention across YOLO11n, YOLO11m and RT-DETR-L is 99.72%, 98.24% and 97.35%, respectively.
 
-## Running Experiments
+The primary observation is that motion highlights boundaries rather than complete object extent. On the evaluated KITTI split, always-dilate ROI extraction outperforms closing and the tested parallax-based switching policy. Low-parallax scenes remain a failure mode. High pixel sparsity should not be interpreted as equivalent detector compute savings: ROI coverage, resizing and front-end overhead matter. The reported full-split throughput gains are modest.
 
-```bash
-make all        # runs experiments 01–06 in sequence
-make exp01      # 01_cross_domain.py only
-make exp02      # 02_baselines.py only
-# ... etc.
-```
+## Reproducibility status
 
-## Running Tests
+**This branch is under preparation.** The manuscript-matching morphology audit summaries are available in [results/ivc](results/ivc/), with provenance notes in [docs/IVC_REPRODUCIBILITY.md](docs/IVC_REPRODUCIBILITY.md). The current repository code is not yet fully synchronized with the v2 manuscript implementation. Do not use this branch as an archival release until that migration and validation are complete.
 
-```bash
-make test
-# or
-pytest tests/ -v
-```
+## Datasets
 
-## Hardware
+Datasets and pretrained weights are not distributed here. Obtain them from their original providers under the applicable terms:
 
-Tested on Apple M3 Pro, macOS 15 (Sequoia). All timing benchmarks were measured on this hardware.
+- [KITTI Tracking](https://www.cvlibs.net/datasets/kitti/eval_tracking.php)
+- [DAVIS](https://davischallenge.org/)
+- [Middlebury optical flow](https://vision.middlebury.edu/flow/data/)
+
+For the v2 KITTI audit, the expected relative paths are `data/kitti/data_tracking_image/image_02/` and `data/kitti/data_tracking_image/label_02/`. Raw data, credentials, local environments and model checkpoints should remain outside version control.
+
+## Citation
+
+A version-specific archival citation will be added when the reproducibility release is complete. No DOI is claimed for this preparation branch.
+

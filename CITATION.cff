@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these metadata."
+title: "RetiGate: a training-free motion gate for object detection"
+type: software
+authors:
+  - family-names: Naik
+    given-names: Shivam
+version: 2.0.0
+license: MIT
+repository-code: "https://github.com/shna9126/RetiGate"
+keywords:
+  - motion gating
+  - object detection
+  - region of interest
+  - training-free
+  - efficient inference
+  - bio-inspired vision

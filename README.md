@@ -1,31 +1,69 @@
 # RetiGate
 
-**Motion Gives Boundaries, Not Extent**
+### Motion Gives Boundaries, Not Extent
+A training-free motion gate and its operating envelope · Shivam Naik
 
-RetiGate is a training-free, retina-inspired motion-saliency pre-filter for object detection. This work investigates when motion-based input gating preserves detection accuracy, and why sparse motion masks do not necessarily translate into small detector regions or large end-to-end speedups.
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/shna9126/RetiGate/blob/main/notebooks/RetiGate_IVC_Reproducibility.ipynb) · [Reproduce results](#reproduce-the-experiments) · [Evidence](docs/IVC_REPRODUCIBILITY.md) · [Citation](CITATION.cff)
 
-## Method
+RetiGate investigates a fundamental limitation of motion-based spatial gating: motion can identify object boundaries without recovering object extent. A lightweight, retina-inspired front end restricts a downstream detector to a union bounding box, without retraining the detector or learning a routing policy.
 
-The v2.0 retinal core combines difference-of-Gaussians spatial filtering, leaky temporal integration, global inhibition, and connected-component ROI extraction. The canonical configuration uses a threshold of 0.10, temporal coefficient of 0.1, and global inhibition weight of 1.5. Ego-motion compensation with state warping is an optional ablation, not part of the default runtime path.
+![Four-stage retinal pipeline](assets/pipeline.svg)
 
-## Reported results
+## Key findings
 
-| Evaluation | Manuscript result |
+| Detection accuracy | Hardware efficiency | Failure regime |
+| :--- | :--- | :--- |
+| **95.13%** mAP retention at input size 1248 | **1.02×** ideal pipelined speedup on T4 | **65.6–67.7%** retention in three low-parallax sequences |
+| 44.92 → 42.73 mAP@0.5 | 0.67× serial speedup | 95.3–101.5% elsewhere on the held-out split |
+
+The principal contribution is accuracy-preserving gating and an operating-envelope diagnostic, not a large throughput gain. Fixed-size detector inputs and dispersed motion limit the benefit of cropping.
+
+## Operating envelope
+
+![Per-sequence retention plotted against parallax](assets/operating-envelope.svg)
+
+The 0.30 px threshold was selected on validation sequences. The plot is regenerated from the archived per-sequence morphology audit; it is not a synthetic experiment. The threshold is a diagnostic, not a universal causal law or an adaptive controller.
+
+<details>
+<summary>Detection and morphology results</summary>
+
+| Policy (YOLO11m, 1248) | Dense mAP@0.5 | Gated mAP@0.5 | Retention |
+| --- | ---: | ---: | ---: |
+| Always dilate | 44.92 | 42.73 | 95.13% |
+| Always close | 44.92 | 37.62 | 83.76% |
+| Parallax switching | 44.92 | 39.44 | 87.82% |
+
+14 held-out KITTI sequences, 5,835 scored frames, 36,253 objects; confidence floor 0.40. See [original morphology summaries and per-sequence results](results/ivc/).
+
+| Detector (input size 640) | Dense mAP@0.5 | Gated mAP@0.5 | Retention |
+| --- | ---: | ---: | ---: |
+| YOLO11n | 50.38 | 50.24 | 99.72% |
+| YOLO11m | 59.54 | 58.50 | 98.24% |
+| RT-DETR-L | 65.19 | 63.46 | 97.35% |
+
+See [multi-detector evidence](results/ivc/hardware/table_multi_model_map.csv).
+
+</details>
+
+<details>
+<summary>GPU timing and protocol</summary>
+
+| Metric | Historical T4 run |
 | --- | ---: |
-| KITTI ground-truth containment | 95.68% |
-| KITTI dense mAP@0.5 (YOLO11m, 1248) | 44.92% |
-| KITTI gated mAP@0.5 (same detector and resolution) | 42.73% |
-| KITTI mAP retention | 95.13% |
-| DAVIS 2017 IoG recall | 94.6% |
-| Middlebury IoG recall | 36.8% |
+| Dense inference | 16.21 ms |
+| Gated inference | 15.90 ms |
+| Sensing | 8.40 ms |
+| Ideal pipelined speedup | 1.02× |
+| Serial speedup | 0.67× |
+| Active frames | 30.3% |
 
-The KITTI detection audit covers 14 held-out sequences, 5,835 frames and 36,253 annotated objects at a confidence floor of 0.40. At input size 640, the manuscript reports retention of 99.72%, 98.24% and 97.35% for YOLO11n, YOLO11m and RT-DETR-L respectively. The archived morphology audit shows that always-dilate (95.13%) outperforms closing (83.76%) and the tested parallax-switching policy (87.82%).
+The timing sweep includes 6,009 frames. The implementation uses ROI area <95% to define active frames; the earlier manuscript's 99% label is inconsistent with this implementation and the development audit supports correcting it to 95%. Historical logs do not explicitly record the cutoff or exact Git commit. Ideal overlap is estimated via per-frame max(sensing, inference), not measured asynchronous throughput. See [hardware evidence and caveats](results/ivc/hardware/README.md).
 
-Motion highlights boundaries rather than complete object extent. Low-parallax scenes remain a failure mode; high pixel sparsity does not imply equivalent computational savings. These results are reported from the original experiments and have not been independently rerun for this repository migration.
+</details>
 
-## Installation
+## Quick start
 
-Use Python 3.10 or later and a compatible PyTorch/CUDA environment for GPU experiments.
+The [reproducibility notebook](notebooks/RetiGate_IVC_Reproducibility.ipynb) lets readers inspect archived results without downloading a dataset, and optionally run accuracy and hardware benchmarks. New hardware timings should be reported separately from the historical T4 measurements.
 
 ```bash
 git clone https://github.com/shna9126/RetiGate.git
@@ -35,36 +73,48 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Run experiments from the repository root.
+Use Python 3.10+ and a compatible PyTorch/torchvision build; on Colab retain the installed CUDA-compatible build.
 
-## Datasets and models
+```python
+import cv2
+from retigate import RetinaCore
 
-Obtain the datasets and detector weights from their original providers under their applicable terms. Raw data and model checkpoints are not distributed in this snapshot.
+gate = RetinaCore.golden_baseline()
+frame = cv2.imread("frame.png", cv2.IMREAD_GRAYSCALE)
+assert frame is not None
+out = gate.process_frame(frame)
+roi = gate.get_roi_bbox(out, frame_shape=frame.shape)
+```
 
-- [KITTI Tracking](https://www.cvlibs.net/datasets/kitti/eval_tracking.php)
-- [DAVIS](https://davischallenge.org/)
-- [Middlebury optical flow](https://vision.middlebury.edu/flow/data/)
+For video, reuse the same gate across consecutive frames.
 
-The KITTI morphology audit expects images at `data/kitti/data_tracking_image/image_02/`, labels at `data/kitti/data_tracking_image/label_02/` and YOLO11m weights at `models/yolo11m.pt` or `yolo11m.pt`.
+## Reproduce the experiments
 
-## Reproducing the detection audit
+Download [KITTI Tracking](https://www.cvlibs.net/datasets/kitti/eval_tracking.php) images and labels separately. Place them under `data/kitti/data_tracking_image/{image_02,label_02}`. Validation: 0000–0006; held-out test: 0007–0020. Obtain detector weights from their original provider and place them in `models/`. Other evaluated datasets include [DAVIS](https://davischallenge.org/) and [Middlebury](https://vision.middlebury.edu/flow/data/).
 
 ```bash
 python experiments/02_Fidelity_Evaluations/47_switched_map_audit.py --split test --mode dilate --imgsz 1248 --conf 0.40 --tau 0.10
-python experiments/02_Fidelity_Evaluations/47_switched_map_audit.py --split test --mode close --imgsz 1248 --conf 0.40 --tau 0.10
-python experiments/02_Fidelity_Evaluations/47_switched_map_audit.py --split test --mode switched --tau-switch 0.30 --imgsz 1248 --conf 0.40 --tau 0.10
 python experiments/06_Baselines/37_multi_model_map.py --models yolo11n yolo11m rtdetr-l --split test --imgsz 640 --conf 0.40
+python experiments/03_Efficiency_Evaluations/36_dataset_efficiency.py --models yolo11m --split test --imgsz 640 --warmup 10 --per-seq
 ```
 
-The morphology audit writes results to `results/02_Accuracy_Logs/`. Original aggregate and per-sequence morphology tables are archived in [results/ivc](results/ivc/). The switching experiment uses the included offline parallax table; it is not an adaptive runtime controller.
+See the [experiment index](experiments/README.md) for additional analyses. Original results are kept separate from regenerated outputs.
 
-## Repository layout
+## Repository guide
 
-- `retigate/`: retinal core, baselines, dataset loaders, metrics and utilities
-- `experiments/`: tuning, fidelity, efficiency, visualization, baseline and neuroscience-inspired analyses
-- `results/ivc/`: original morphology audit tables
-- `results/07_Neuro/`: offline parallax measurements
+| Directory | Purpose |
+| --- | --- |
+| [retigate/](retigate/) | Installable retinal gate, baselines, data loaders and utilities |
+| [experiments/](experiments/) | Manuscript evaluations and exploratory analyses |
+| [notebooks/](notebooks/) | Portable reproduction runner |
+| [results/ivc/](results/ivc/) | Archived evidence and hardware summaries |
+| [assets/](assets/) | Research diagrams and data-derived figures |
+| [docs/](docs/) | Reproducibility protocol and evidence limitations |
 
-## Citation and status
+## Research scope and citation
 
-This snapshot contains the August v2.0 research code and the manuscript-matching morphology audit evidence. Full GPU reproduction and a complete manuscript-to-artifact audit remain pending. A version-specific archival citation will be provided when the software release is prepared.
+The manuscript reports additional KITTI containment (95.68%), DAVIS recall (94.6%) and Middlebury recall (36.8%); original supporting exports for these claims are still being recovered. Motion gating can miss stationary objects; high pixel sparsity does not guarantee lower compute. Biological mechanisms motivate the design rather than establishing a faithful physiological model.
+
+This repository contains the v2.0 research implementation and available historical evidence. Full independent reproduction and archival release preparation remain outstanding. Cite the software using [CITATION.cff](CITATION.cff). No paper DOI or software DOI is claimed until issued.
+
+Code: [MIT License](LICENSE). Datasets and pretrained weights are not redistributed and retain their original terms.

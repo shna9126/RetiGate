@@ -2,7 +2,7 @@ from setuptools import setup, find_packages
 
 setup(
     name='retigate',
-    version='0.1.0',
+    version='2.0.0',
     description='Bio-inspired motion-saliency pre-filter for object detection',
     packages=find_packages(),
     python_requires='>=3.10',

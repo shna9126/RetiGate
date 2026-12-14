@@ -1,0 +1,2 @@
+mode,dense_map50,sparse_map50,retention_pct,retention_median,retention_iqr_pp,n_seq,n_frames,n_gt,tau_switch,tau_low,tau_high,imgsz,conf
+dilate,44.91613507270813,42.72657930850983,95.12523559595243,96.88678466272361,2.9057875475237296,14,5835,36253,0.3,0.2,1.0,1248,0.4

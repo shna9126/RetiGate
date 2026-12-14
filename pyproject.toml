@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "retigate"
-version = "0.1.0"
+version = "2.0.0"
 description = "RetiGate: A Training-Free Bio-Inspired Motion-Saliency Pre-Filter for Foveated Object Detection"
 authors = [
-    {name = "Anonymous"},
+    {name = "Shivam Naik"},
 ]
 dependencies = [
     "numpy",
@@ -22,7 +22,7 @@ dependencies = [
     "matplotlib",
     "seaborn",
 ]
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 
 [project.optional-dependencies]
 dev = [
@@ -31,5 +31,5 @@ dev = [
     "flake8",
 ]
 
-[tool.setuptools]
-packages = ["retigate"]
+[tool.setuptools.packages.find]
+include = ["retigate*"]

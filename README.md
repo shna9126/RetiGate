@@ -63,7 +63,7 @@ The timing sweep includes 6,009 frames. The implementation uses ROI area <95% to
 
 ## Quick start
 
-The [reproducibility notebook](notebooks/RetiGate_IVC_Reproducibility.ipynb) lets readers inspect archived results without downloading a dataset, and optionally run accuracy and hardware benchmarks. New hardware timings should be reported separately from the historical T4 measurements.
+The [CPU reproduction notebook](notebooks/RetiGate_IVC_CPU_Reproduction.ipynb) reproduces the December gate-only audit; the [historical GPU-oriented notebook](notebooks/RetiGate_IVC_Reproducibility.ipynb) provides archived benchmark context and optional detector runs. The CPU notebook pins the actual audited source revision and writes its embedded drivers. New hardware timings should be reported separately from the historical T4 measurements.
 
 ```bash
 git clone https://github.com/shna9126/RetiGate.git
@@ -107,7 +107,9 @@ See the [experiment index](experiments/README.md) for additional analyses. Origi
 | [retigate/](retigate/) | Installable retinal gate, baselines, data loaders and utilities |
 | [experiments/](experiments/) | Manuscript evaluations and exploratory analyses |
 | [notebooks/](notebooks/) | Portable reproduction runner |
-| [results/ivc/](results/ivc/) | Archived evidence and hardware summaries |
+| [results/ivc/](results/ivc/) | Historical evidence and hardware summaries |
+| [results/fresh/](results/fresh/) | December CPU reproduction and baseline evidence |
+| [reproducibility/cpu/](reproducibility/cpu/) | Exact embedded audit drivers |
 | [assets/](assets/) | Research diagrams and data-derived figures |
 | [docs/](docs/) | Reproducibility protocol and evidence limitations |
 
@@ -115,6 +117,6 @@ See the [experiment index](experiments/README.md) for additional analyses. Origi
 
 The December 2026 CPU reproduction (source revision `fad624f`) measured **96.17% micro-averaged KITTI containment** (34,917 / 36,308 objects; sequence macro-average 94.68%) and reproduced DAVIS IoG-recall (94.58%) and sparsity (99.76%). The historical 95.68% KITTI result belongs to the earlier core. The original Middlebury quantitative claim is withdrawn because its evaluation protocol cannot be recovered. The matched tile sweep places the shipped padded union box on the measured coverage–area frontier (96.23% coverage recall at 89.58% mean frame area), rather than establishing universal superiority. See [fresh reproduction tables](results/fresh/20261214_101556/). Motion gating can miss stationary objects; high pixel sparsity does not guarantee lower compute. Biological mechanisms motivate the design rather than establishing a faithful physiological model.
 
-This repository contains the v2.0 research implementation and available historical and fresh evidence. The December CPU audit reproduced active-frame counts at the 95% cutoff (1,820 / 6,009, exact on all 14 test sequences), ablation sampling (483 frames, 3,427 objects), DAVIS and area fallback. Historical detector timings and mAP were not rerun. The historical Experiment 38 precision and full invocation are unrecorded. Archival release preparation remains outstanding. Cite the software using [CITATION.cff](CITATION.cff). No paper DOI or software DOI is claimed until issued.
+This repository contains the v2.0 research implementation and available historical and fresh evidence. The December CPU audit reproduced active-frame counts at the 95% cutoff (1,820 / 6,009, exact on all 14 test sequences), ablation sampling (483 frames, 3,427 objects), DAVIS and area fallback. Historical detector timings and mAP were not rerun. The historical Experiment 38 precision and full invocation are unrecorded. Experiment 32 was rerun on 15 December: raw MOG2 and FrameDiff containment were 47.97% and 58.01%, respectively; the full gate achieved 96.21% containment and 99.52% sparsity (see [baseline CSV](results/fresh/20261215_exp32/table_stabilized_baselines.csv)). Cite the software using [CITATION.cff](CITATION.cff). No paper DOI or software DOI is claimed until issued.
 
-Code: [MIT License](LICENSE). Datasets and pretrained weights are not redistributed and retain their original terms.
+Code: [MIT License](LICENSE). Datasets, dataset-derived images and pretrained weights are not distributed under the MIT software license. Obtain datasets and weights from their original providers. For the deterministic noise experiment, launch Python with `PYTHONHASHSEED=0` as in the CPU notebook.

@@ -1,0 +1,18 @@
+{
+  "title": "RetiGate: a training-free motion gate and its operating envelope",
+  "description": "Research software and evaluation evidence accompanying Motion Gives Boundaries, Not Extent: A Training-Free Motion Gate and Its Operating Envelope. Historical GPU benchmarks and December 2026 CPU reproductions are preserved separately.",
+  "creators": [
+    {
+      "name": "Naik, Shivam"
+    }
+  ],
+  "upload_type": "software",
+  "license": "mit",
+  "keywords": [
+    "motion gating",
+    "object detection",
+    "bio-inspired vision",
+    "reproducibility"
+  ],
+  "version": "2.0.0"
+}

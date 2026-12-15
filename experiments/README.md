@@ -15,3 +15,7 @@ The numbered script paths are retained to keep historical commands and notebooks
 | Exploratory heartbeat fallback | [33_fallback_map_eval.py](02_Fidelity_Evaluations/33_fallback_map_eval.py) | Superseded exploratory results; not Appendix B.1 |
 
 Run from the repository root. New runs write to their original output directories; do not overwrite the archived evidence in results/ivc.
+
+## December 2026 audit
+
+Use `notebooks/RetiGate_IVC_CPU_Reproduction.ipynb` and `reproducibility/cpu/` for the current matched tile-frontier and gate-only reproduction. The legacy `55_tile_granularity_pareto.py` and `05_Figure/fig5.py` contain historical constants; do not use them for the final manuscript. `43_self_assessment_partial.py` is exploratory (missing historical input and superseded retention harness). Run the original noise robustness experiment with `PYTHONHASHSEED=0` to match the recorded CPU run. Experiment 32 is archived under `results/fresh/20261215_exp32/`.

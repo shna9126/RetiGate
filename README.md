@@ -22,7 +22,7 @@ The principal contribution is accuracy-preserving gating and an operating-envelo
 
 ![Per-sequence retention plotted against parallax](assets/operating-envelope.svg)
 
-The 0.30 px threshold was selected on validation sequences. The plot is regenerated from the archived per-sequence morphology audit; it is not a synthetic experiment. The threshold is a diagnostic, not a universal causal law or an adaptive controller.
+The 0.30 px threshold is a descriptive diagnostic; independent validation selection could not be established. The plot is regenerated from the archived per-sequence morphology audit; it is not a synthetic experiment. The threshold is a diagnostic, not a universal causal law or an adaptive controller.
 
 <details>
 <summary>Detection and morphology results</summary>
@@ -57,7 +57,7 @@ Experiment 37 uses class-agnostic mAP and a different ROI/fallback harness; thes
 | Serial speedup | 0.67× |
 | Active frames | 30.3% |
 
-The timing sweep includes 6,009 frames. The implementation uses ROI area <95% to define active frames; the earlier manuscript's 99% label is inconsistent with this implementation and the development audit supports correcting it to 95%. Historical logs do not explicitly record the cutoff or exact Git commit. Ideal overlap is estimated via per-frame max(sensing, inference), not measured asynchronous throughput. See [hardware evidence and caveats](results/ivc/hardware/README.md).
+The timing sweep includes 6,009 frames. The implementation uses ROI area <95% to define active frames; the December CPU replay confirms the cutoff exactly on all 14 test sequences. Historical logs do not explicitly record the cutoff or exact Git commit. Ideal overlap is estimated via per-frame max(sensing, inference), not measured asynchronous throughput. See [hardware evidence and caveats](results/ivc/hardware/README.md).
 
 </details>
 
@@ -90,7 +90,7 @@ For video, reuse the same gate across consecutive frames.
 
 ## Reproduce the experiments
 
-Download [KITTI Tracking](https://www.cvlibs.net/datasets/kitti/eval_tracking.php) images and labels separately. Place them under `data/kitti/data_tracking_image/{image_02,label_02}`. Validation: 0000–0006; held-out test: 0007–0020. Obtain detector weights from their original provider and place them in `models/`. Other evaluated datasets include [DAVIS](https://davischallenge.org/) and [Middlebury](https://vision.middlebury.edu/flow/data/).
+Download [KITTI Tracking](https://www.cvlibs.net/datasets/kitti/eval_tracking.php) images and labels separately. Place them under `data/kitti/data_tracking_image/{image_02,label_02}`. Validation: 0000–0006; held-out test: 0007–0020. Obtain detector weights from their original provider and place them in `models/`. Cross-domain evaluation uses [DAVIS](https://davischallenge.org/). Middlebury remains exploratory.
 
 ```bash
 python experiments/02_Fidelity_Evaluations/47_switched_map_audit.py --split test --mode dilate --imgsz 1248 --conf 0.40 --tau 0.10
@@ -113,8 +113,8 @@ See the [experiment index](experiments/README.md) for additional analyses. Origi
 
 ## Research scope and citation
 
-The manuscript reports additional KITTI containment (95.68%), DAVIS recall (94.6%) and Middlebury recall (36.8%); original supporting exports for these claims are still being recovered. Motion gating can miss stationary objects; high pixel sparsity does not guarantee lower compute. Biological mechanisms motivate the design rather than establishing a faithful physiological model.
+The December 2026 CPU reproduction (source revision `fad624f`) measured **96.17% micro-averaged KITTI containment** (34,917 / 36,308 objects; sequence macro-average 94.68%) and reproduced DAVIS IoG-recall (94.58%) and sparsity (99.76%). The historical 95.68% KITTI result belongs to the earlier core. The original Middlebury quantitative claim is withdrawn because its evaluation protocol cannot be recovered. The matched tile sweep places the shipped padded union box on the measured coverage–area frontier (96.23% coverage recall at 89.58% mean frame area), rather than establishing universal superiority. See [fresh reproduction tables](results/fresh/20261214_101556/). Motion gating can miss stationary objects; high pixel sparsity does not guarantee lower compute. Biological mechanisms motivate the design rather than establishing a faithful physiological model.
 
-This repository contains the v2.0 research implementation and available historical evidence. Full independent reproduction and archival release preparation remain outstanding. Cite the software using [CITATION.cff](CITATION.cff). No paper DOI or software DOI is claimed until issued.
+This repository contains the v2.0 research implementation and available historical and fresh evidence. The December CPU audit reproduced active-frame counts at the 95% cutoff (1,820 / 6,009, exact on all 14 test sequences), ablation sampling (483 frames, 3,427 objects), DAVIS and area fallback. Historical detector timings and mAP were not rerun. The historical Experiment 38 precision and full invocation are unrecorded. Archival release preparation remains outstanding. Cite the software using [CITATION.cff](CITATION.cff). No paper DOI or software DOI is claimed until issued.
 
 Code: [MIT License](LICENSE). Datasets and pretrained weights are not redistributed and retain their original terms.

@@ -1,0 +1,6 @@
+# core_version=v2.0, tau=0.1, amacrine_decay=0.1, global_weight=1.5, use_vos=False, state_warp=False, vos_active=False, use_global_inh=True, git=fad624f, seqs=0006,0012,0015,0020
+Sweep,Scale,Dilation rule,Recall (%),Mean ROI area (%),Area p95 (%),Fallback hit rate (%)
+resolution,1x,fixed 35x35,94.16688464556631,55.583622082074974,100.0,0.0
+resolution,1x,scaled 35x35,94.16688464556631,55.583622082074974,100.0,0.0
+resolution,2x,fixed 35x35,92.36201935652629,51.77946944938187,100.0,0.0
+resolution,2x,scaled 70x70,93.9837823698666,53.31157255644219,100.0,0.0

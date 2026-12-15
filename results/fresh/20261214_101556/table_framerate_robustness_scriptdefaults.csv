@@ -1,0 +1,8 @@
+# core_version=v2.0, tau=0.1, amacrine_decay=0.1, global_weight=1.5, use_vos=False, state_warp=False, vos_active=False, use_global_inh=True, git=fad624f, seqs=0006,0012,0015,0020
+Sweep,Stride (FPS),lambda rule,lambda,Recall (%),ROI Temp-IoU (%)
+frame-rate,1 (~10 FPS),fixed 0.10,0.1,95.4486005754643,91.00592008261006
+frame-rate,1 (~10 FPS),FPS-scaled,0.1,95.4486005754643,91.00592008261006
+frame-rate,2 (~5 FPS),fixed 0.10,0.1,91.21645172533984,85.97704738928576
+frame-rate,2 (~5 FPS),FPS-scaled,0.19,88.88114325548972,84.60662119857729
+frame-rate,3 (~3 FPS),fixed 0.10,0.1,89.90283058724124,84.21178104869
+frame-rate,3 (~3 FPS),FPS-scaled,0.271,87.57921419518378,79.16205132860603

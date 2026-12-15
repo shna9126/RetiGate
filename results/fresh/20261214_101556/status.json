@@ -1,0 +1,135 @@
+{
+ "A0_provenance": {
+  "exit": 0,
+  "wall_s": 9.1,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 /content/RetiGate/reproducibility/cpu/env_provenance.py /content/RetiGate /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/provenance.json"
+ },
+ "P5_exp36_gate_only": {
+  "exit": 0,
+  "wall_s": 445.2,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 /content/RetiGate/reproducibility/cpu/exp36_gate_only_replay.py --repo /content/RetiGate --kitti /content/RetiGate/data/kitti/data_tracking_image --historical /content/RetiGate/reproducibility/cpu/hist_exp36.csv --ckpt /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/ckpt/P5 --out /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/exp36_gate_only_replay.csv"
+ },
+ "P6a_exp38_sampling": {
+  "exit": 0,
+  "wall_s": 3.8,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 /content/RetiGate/reproducibility/cpu/check_exp38_sampling.py /content/RetiGate/data/kitti/data_tracking_image/label_02 /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/exp38_sampling_check.csv"
+ },
+ "P6b_label_gt_counts": {
+  "exit": 0,
+  "wall_s": 2.0,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 /content/RetiGate/reproducibility/cpu/label_gt_counts.py /content/RetiGate/data/kitti/data_tracking_image/label_02 /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/label_gt_counts.csv"
+ },
+ "P1_kitti_headline": {
+  "exit": 0,
+  "wall_s": 342.3,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 /content/RetiGate/reproducibility/cpu/kitti_containment_driver.py --ckpt /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/ckpt/P1 --out /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/fidelity_recall_v3.csv"
+ },
+ "P3_tile_frontier_matched": {
+  "exit": 0,
+  "wall_s": 694.9,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 /content/RetiGate/reproducibility/cpu/tile_frontier_matched.py --repo /content/RetiGate --kitti /content/RetiGate/data/kitti/data_tracking_image --ckpt /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/ckpt/P3 --out /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/tile_frontier_matched.csv"
+ },
+ "P3_plot": {
+  "exit": 0,
+  "wall_s": 2.8,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 /content/RetiGate/reproducibility/cpu/plot_tile_frontier.py /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/tile_frontier_matched.csv /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/fig_tile_frontier_matched.png"
+ },
+ "P2a_davis": {
+  "exit": 0,
+  "wall_s": 197.7,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 /content/RetiGate/reproducibility/cpu/davis_driver.py --ckpt /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/ckpt/P2a --outdir /content/drive/MyDrive/RetiGate_repro/run_20261214_101556 --taus 0.1"
+ },
+ "P2b_middlebury_region_sweep": {
+  "exit": 0,
+  "wall_s": 3.5,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 /content/RetiGate/reproducibility/cpu/middlebury_flowgt_reimpl.py --repo /content/RetiGate --root /content/RetiGate/data/middlebury --sweep-min-region 0 25 50 100 200 400 800 1600 3200 6400 --out /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/middlebury_minregion_sweep.csv"
+ },
+ "P2c_middlebury_eval": {
+  "exit": 0,
+  "wall_s": 2.7,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 /content/RetiGate/reproducibility/cpu/middlebury_flowgt_reimpl.py --repo /content/RetiGate --root /content/RetiGate/data/middlebury --min-region-px 0 --out /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/middlebury_reimpl.csv"
+ },
+ "S1_exp24_area_fallback": {
+  "exit": 0,
+  "wall_s": 1420.9,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 experiments/02_Fidelity_Evaluations/24_fallback_analysis.py"
+ },
+ "S2_exp35_noise": {
+  "exit": 0,
+  "wall_s": 3006.6,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 experiments/01_Tuning_and_Ablation/35_noise_robustness.py --split test"
+ },
+ "S3a_exp34_testsplit": {
+  "exit": 0,
+  "wall_s": 2854.9,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 experiments/01_Tuning_and_Ablation/34_framerate_resolution_robustness.py --seqs 0007 0008 0009 0010 0011 0012 0013 0014 0015 0016 0017 0018 0019 0020 --max-frames 0"
+ },
+ "S3b_exp34_scriptdefaults": {
+  "exit": 0,
+  "wall_s": 212.3,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 experiments/01_Tuning_and_Ablation/34_framerate_resolution_robustness.py"
+ },
+ "S4a_exp56_val7": {
+  "exit": 0,
+  "wall_s": 75.7,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 experiments/08_Neuro/56_perframe_and_perregion.py --sequences 0000,0001,0002,0003,0004,0005,0006 --tag val7"
+ },
+ "S4b_exp56_test14": {
+  "exit": 0,
+  "wall_s": 141.7,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 experiments/08_Neuro/56_perframe_and_perregion.py --sequences 0007,0008,0009,0010,0011,0012,0013,0014,0015,0016,0017,0018,0019,0020 --tag test14"
+ },
+ "S4c_exp57_analyzer": {
+  "exit": 0,
+  "wall_s": 1.0,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 experiments/08_Neuro/57_perframe_perregion_analyzer.py"
+ },
+ "Q_demo": {
+  "exit": 0,
+  "wall_s": 125.1,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 /content/RetiGate/reproducibility/cpu/qualitative_demo.py --repo /content/RetiGate --out /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/demo --kitti /content/RetiGate/data/kitti/data_tracking_image --davis /content/RetiGate/data/davis/DAVIS --det figure --select kitti:0015:100:159 kitti:0007:200:259 davis:car-roundabout:10:69"
+ },
+ "Z1_compare": {
+  "exit": 0,
+  "wall_s": 1.5,
+  "missing": [],
+  "ok": true,
+  "cmd": "/usr/bin/python3 /content/RetiGate/reproducibility/cpu/compare_to_manuscript.py /content/drive/MyDrive/RetiGate_repro/run_20261214_101556"
+ }
+}

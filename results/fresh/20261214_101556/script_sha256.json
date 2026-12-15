@@ -1,0 +1,15 @@
+{
+ "_ckpt.py": "5e51a4a65bed990f0f6b9828b0e51a5be9f19aa47405d7f62ded4c83abc88c48",
+ "env_provenance.py": "06b4b728ae62d52451c0bcadad72daf5826c24e904725ee8abf48911f7e82883",
+ "exp36_gate_only_replay.py": "a1c705af22c8263f809f7222507b12091aeb53900a5a74d1f6bc7fbb57db690f",
+ "check_exp38_sampling.py": "588b0219df632c35c87159ba2adaed1ba46b4db8a17ce4ddd7c1be2baef64c5e",
+ "label_gt_counts.py": "a8204d5af6719b554574b1fb85cfb8064e78c8969a6093d8feb8ad3a3bb5b2fe",
+ "kitti_containment_driver.py": "7f0b706cafc5f2855ca8b13912c7e1f905c2a1de839ab415d5210c2df2b067d7",
+ "tile_frontier_matched.py": "0150103da4da706f022b111e242e45723b689ced3ca9c5a5f49f525777663385",
+ "plot_tile_frontier.py": "106f2b5dcb82502d5b73ea1e22c6c95acc183fcfd26f6f79c0ab17b8c103ad5a",
+ "davis_driver.py": "d16ee66bd7cdb6eab72f62d4b95a71e8e03e6edbaa775672419dbcb1f9f9a341",
+ "middlebury_flowgt_reimpl.py": "3258438197826e75e2d1d611fc5aa0a6d56941db2ed1687fc87fa106665aec96",
+ "qualitative_demo.py": "849c5f652dfa61e442ca981cb38cbc3c581996be7db8450d400181f278ce666a",
+ "compare_to_manuscript.py": "c2ff4a851484ffb3cfa20c7adaca01038dc831ffc1b7ce589bd5099dff263c2f",
+ "hist_exp36.csv": "db3ba8f4502b71ddb777bfaa3bcb09d9d3949d294a0a1935785a33fa8bd97dc8"
+}

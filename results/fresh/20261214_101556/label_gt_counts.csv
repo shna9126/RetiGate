@@ -1,0 +1,7 @@
+protocol,gt_objects
+"Exp20 headline containment (7 classes, no warmup)",36852
+"Exp47/14 mAP audits (7 classes, warmup 8)",36253
+"Exp34/35 robustness (no Tram, warmup 8)",35709
+"Exp24 area fallback (Car/Ped/Cyc, warmup 0)",32939
+"Exp24 area fallback (Car/Ped/Cyc, warmup 8)",32386
+"Exp51 tile map (7 classes, warmup 5)",36481

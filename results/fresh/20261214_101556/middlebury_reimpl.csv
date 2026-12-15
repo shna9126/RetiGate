@@ -1,0 +1,11 @@
+# REIMPLEMENTATION; fg_thresh_px=1.0, min_region_px=0, eval_frame=10, loops=12, core_version=v2.0, tau=0.1, amacrine_decay=0.1, global_weight=1.5, use_vos=False, state_warp=False, vos_active=False, use_global_inh=True
+sequence,gt_regions,recalled,recall_pct,flow_fg_area_pct,frames_processed
+Dimetrodon,50,0,0.0,34.541378336393166,23.0
+Grove2,5,2,40.0,45.315755208333336,4.0
+Grove3,4,3,75.0,91.6611328125,4.0
+Hydrangea,34,34,100.0,28.338158452196016,4.0
+RubberWhale,24,11,45.833333333333336,49.17605211128372,4.0
+Urban2,1,1,100.0,88.212890625,4.0
+Urban3,1,1,100.0,92.61295572916667,4.0
+Venus,2,0,0.0,74.18107769423558,23.0
+MICRO,121,52,42.97520661157025,,

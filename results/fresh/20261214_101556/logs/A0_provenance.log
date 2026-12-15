@@ -1,0 +1,47 @@
+
+# ===== attempt Mon Dec 14 10:15:56 2026
+# command: /usr/bin/python3 /content/RetiGate/reproducibility/cpu/env_provenance.py /content/RetiGate /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/provenance.json
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+{
+  "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "cpu_count": 2,
+  "mem": "12Gi",
+  "gpu": null,
+  "modules": {
+    "numpy": "2.4.6",
+    "cv2": "4.14.0",
+    "scipy": "1.16.3",
+    "pandas": "2.2.3",
+    "matplotlib": "3.10.0",
+    "torch": "2.14.1+cpu",
+    "ultralytics": "8.4.237"
+  },
+  "PYTHONHASHSEED": "0",
+  "git_commit": "fad624fb863f692765b242bd5cd2f8cc0e30c067",
+  "git_dirty": "?? reproducibility/",
+  "retigate_core_version": "v2.0",
+  "datasets": {
+    "kitti_images": {
+      "files": 8008,
+      "sha256_names_sizes": "836a10ad42463957ff630331274e4046d04fa0e5ffa39e3b21a174e9d198c6d1"
+    },
+    "kitti_labels": {
+      "files": 21,
+      "sha256_names_sizes": "0249de1ae09c0e97b8a757c043cc00fee9ad1bbe6589023518586f754e5386d6"
+    },
+    "davis": {
+      "files": 6208,
+      "sha256_names_sizes": "42cc083c798fec4281bd77cdb947eb0e8b9382dd556e57db357a58d37a846abb"
+    },
+    "middlebury": {
+      "files": 114,
+      "sha256_names_sizes": "b0440a1ccd89f83a7fa32514f773d40adc4e78f0ed5d260712c914d28c45210f"
+    }
+  }
+}
+# end Mon Dec 14 10:16:05 2026 exit=0 wall_s=9.1

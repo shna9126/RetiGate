@@ -1,0 +1,35 @@
+
+# ===== attempt Mon Dec 14 10:16:16 2026
+# command: /usr/bin/python3 /content/RetiGate/reproducibility/cpu/exp36_gate_only_replay.py --repo /content/RetiGate --kitti /content/RetiGate/data/kitti/data_tracking_image --historical /content/RetiGate/reproducibility/cpu/hist_exp36.csv --ckpt /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/ckpt/P5 --out /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/exp36_gate_only_replay.csv
+{'seq': '0007', 'frames': 790, 'active_lt95': 41, 'active_lt99': 60, 'active_lt100': 68}
+{'seq': '0008', 'frames': 380, 'active_lt95': 44, 'active_lt99': 59, 'active_lt100': 62}
+{'seq': '0009', 'frames': 793, 'active_lt95': 38, 'active_lt99': 73, 'active_lt100': 82}
+{'seq': '0010', 'frames': 284, 'active_lt95': 12, 'active_lt99': 31, 'active_lt100': 34}
+{'seq': '0011', 'frames': 363, 'active_lt95': 81, 'active_lt99': 108, 'active_lt100': 120}
+{'seq': '0012', 'frames': 68, 'active_lt95': 68, 'active_lt99': 68, 'active_lt100': 68}
+{'seq': '0013', 'frames': 330, 'active_lt95': 64, 'active_lt99': 93, 'active_lt100': 96}
+{'seq': '0014', 'frames': 96, 'active_lt95': 5, 'active_lt99': 8, 'active_lt100': 8}
+{'seq': '0015', 'frames': 366, 'active_lt95': 268, 'active_lt99': 271, 'active_lt100': 271}
+{'seq': '0016', 'frames': 199, 'active_lt95': 186, 'active_lt99': 191, 'active_lt100': 191}
+{'seq': '0017', 'frames': 135, 'active_lt95': 130, 'active_lt99': 130, 'active_lt100': 133}
+{'seq': '0018', 'frames': 329, 'active_lt95': 42, 'active_lt99': 57, 'active_lt100': 64}
+{'seq': '0019', 'frames': 1049, 'active_lt95': 290, 'active_lt99': 335, 'active_lt100': 357}
+{'seq': '0020', 'frames': 827, 'active_lt95': 551, 'active_lt99': 641, 'active_lt100': 658}
+ seq  frames  active_lt95  active_lt99  active_lt100  frames_hist  hist_active  match_active_lt95  match_active_lt99  match_active_lt100
+0007     790           41           60            68          790           41               True              False               False
+0008     380           44           59            62          380           44               True              False               False
+0009     793           38           73            82          793           38               True              False               False
+0010     284           12           31            34          284           12               True              False               False
+0011     363           81          108           120          363           81               True              False               False
+0012      68           68           68            68           68           68               True               True                True
+0013     330           64           93            96          330           64               True              False               False
+0014      96            5            8             8           96            5               True              False               False
+0015     366          268          271           271          366          268               True              False               False
+0016     199          186          191           191          199          186               True              False               False
+0017     135          130          130           133          135          130               True               True               False
+0018     329           42           57            64          329           42               True              False               False
+0019    1049          290          335           357         1049          290               True              False               False
+0020     827          551          641           658          827          551               True              False               False
+ ALL    6009         1820         2125          2212         6009         1820               True              False               False
+EXACT per-sequence match at 95%: True
+# end Mon Dec 14 10:23:41 2026 exit=0 wall_s=445.2

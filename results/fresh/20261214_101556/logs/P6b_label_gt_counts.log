@@ -1,0 +1,11 @@
+
+# ===== attempt Mon Dec 14 10:23:45 2026
+# command: /usr/bin/python3 /content/RetiGate/reproducibility/cpu/label_gt_counts.py /content/RetiGate/data/kitti/data_tracking_image/label_02 /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/label_gt_counts.csv
+                                         protocol  gt_objects
+Exp20 headline containment (7 classes, no warmup)       36852
+        Exp47/14 mAP audits (7 classes, warmup 8)       36253
+          Exp34/35 robustness (no Tram, warmup 8)       35709
+      Exp24 area fallback (Car/Ped/Cyc, warmup 0)       32939
+      Exp24 area fallback (Car/Ped/Cyc, warmup 8)       32386
+             Exp51 tile map (7 classes, warmup 5)       36481
+# end Mon Dec 14 10:23:47 2026 exit=0 wall_s=2.0

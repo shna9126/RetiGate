@@ -1,0 +1,5 @@
+
+# ===== attempt Mon Dec 14 10:41:05 2026
+# command: /usr/bin/python3 /content/RetiGate/reproducibility/cpu/plot_tile_frontier.py /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/tile_frontier_matched.csv /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/fig_tile_frontier_matched.png
+wrote /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/fig_tile_frontier_matched.png
+# end Mon Dec 14 10:41:08 2026 exit=0 wall_s=2.8

@@ -1,0 +1,77 @@
+
+# ===== attempt Mon Dec 14 12:53:04 2026
+# command: /usr/bin/python3 experiments/08_Neuro/57_perframe_perregion_analyzer.py
+==========================================================================================
+BASELINES  alpha=1.00
+==========================================================================================
+  val_dilate                 cont=97.62%  area=86.87%  score=10.76
+  val_close                  cont=88.18%  area=70.57%  score=17.61
+  val_perreg(tau=0.30)       cont=90.92%  area=72.22%  score=18.70
+  test_dilate                cont=95.93%  area=84.09%  score=11.84
+  test_close                 cont=86.73%  area=68.49%  score=18.24
+  test_perreg(tau=0.30)      cont=89.05%  area=70.83%  score=18.22
+
+==========================================================================================
+VAL SWEEPS
+==========================================================================================
+
+PER-SEQUENCE (val):
+  tau  cont_%  area_%  score  n_close_seq
+0.050  93.300  73.010 20.291            6
+0.100  93.300  73.010 20.291            6
+0.150  93.300  73.010 20.291            6
+0.200  93.300  73.010 20.291            6
+0.250  93.300  73.010 20.291            6
+0.300  93.300  73.010 20.291            6
+0.350  93.300  73.010 20.291            6
+0.400  93.300  73.010 20.291            6
+0.500  93.300  73.010 20.291            6
+0.700  93.300  73.010 20.291            6
+0.900  93.300  73.010 20.291            6
+1.100  93.300  73.010 20.291            6
+  best tau = 0.3  score=20.291  (published tau=0.30 preferred at ties)
+
+PER-FRAME (val):
+  tau  cont_%  area_%  score  n_close_frames
+0.050  92.442  72.721 19.722             622
+0.100  93.498  73.094 20.405             607
+0.150  93.531  73.133 20.398             605
+0.200  93.531  73.154 20.377             603
+0.250  93.531  73.181 20.350             601
+0.300  93.531  73.196 20.336             600
+0.350  93.531  73.196 20.336             600
+0.400  93.531  73.196 20.336             600
+0.500  93.531  73.196 20.336             600
+0.700  93.531  73.196 20.336             600
+0.900  93.564  73.327 20.237             595
+1.100  93.663  74.143 19.521             559
+  best tau = 0.1  score=20.405
+
+PER-REGION (val):
+  tau  cont_%  area_%  score
+0.100  90.198  71.686 18.512
+0.200  90.561  71.919 18.642
+0.300  90.924  72.222 18.702
+0.500  91.617  72.798 18.820
+0.700  91.980  73.304 18.676
+  best tau = 0.5  score=18.820
+
+==========================================================================================
+TEST APPLICATION  (single tau from val, no re-selection)
+==========================================================================================
+
+  config                           cont%   area%   score  extra
+  always_dilate@35                 95.93   84.09   11.84  
+  always_close@45                  86.73   68.49   18.24  
+  per_sequence tau=0.3             91.17   72.88   18.29  n_close_seq=11/14
+  per_frame    tau=0.1             89.06   70.50   18.56  n_close_frames=1232/1378
+  per_region   tau=0.5             90.01   71.93   18.08  
+
+  vs per-sequence:
+    per-frame  delta_score = +0.27
+    per-region delta_score = -0.21
+
+Saved -> /content/RetiGate/results/07_Neuro/table_locality_val_per_sequence.csv
+Saved -> /content/RetiGate/results/07_Neuro/table_locality_val_per_frame.csv
+Saved -> /content/RetiGate/results/07_Neuro/table_locality_summary_test.csv
+# end Mon Dec 14 12:53:05 2026 exit=0 wall_s=0.9

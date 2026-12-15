@@ -1,0 +1,17 @@
+# core_version=v2.0, tau=0.1, amacrine_decay=0.1, global_weight=1.5, use_vos=False, state_warp=False, vos_active=False, use_global_inh=True, warmup=10
+seq,frames,active_lt95,active_lt99,active_lt100,frames_hist,hist_active,match_active_lt95,match_active_lt99,match_active_lt100
+0007,790,41,60,68,790,41,True,False,False
+0008,380,44,59,62,380,44,True,False,False
+0009,793,38,73,82,793,38,True,False,False
+0010,284,12,31,34,284,12,True,False,False
+0011,363,81,108,120,363,81,True,False,False
+0012,68,68,68,68,68,68,True,True,True
+0013,330,64,93,96,330,64,True,False,False
+0014,96,5,8,8,96,5,True,False,False
+0015,366,268,271,271,366,268,True,False,False
+0016,199,186,191,191,199,186,True,False,False
+0017,135,130,130,133,135,130,True,True,False
+0018,329,42,57,64,329,42,True,False,False
+0019,1049,290,335,357,1049,290,True,False,False
+0020,827,551,641,658,827,551,True,False,False
+ALL,6009,1820,2125,2212,6009,1820,True,False,False

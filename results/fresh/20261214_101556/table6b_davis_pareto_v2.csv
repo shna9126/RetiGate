@@ -1,0 +1,2 @@
+Threshold,Sparsity (%),Recall_micro (%),Recall_mean (%),Recall_std (%),N_sequences,N_frames,N_gt_objects
+0.1,99.75683558830158,94.57804662142225,94.19947296682919,14.300082505149957,90,6208,13556

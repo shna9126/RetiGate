@@ -1,0 +1,78 @@
+item,manuscript,fresh,status,note
+"Exp36 active frames (count, ROI<95%)",1820,1820,MATCH,historical GPU CSV: 30.29% of 6009
+Exp36 per-sequence exact match (of 14) at 95%,14,14,MATCH,
+Exp36 per-sequence exact match (of 14) at 99%,14,2,DIFFERS,expected to fail if 95% is correct
+Exp38 default sample: frames,483,483,MATCH,
+Exp38 default sample: GT,3427,3427,MATCH,
+KITTI headline containment (mean of per-seq),95.68,94.68,DIFFERS,
+KITTI headline containment (micro),95.68,96.17,DIFFERS,which aggregate the paper uses is unstated
+"KITTI headline GT objects (labels: 36,852)",36852,36308,DIFFERS,
+DAVIS IoG-Recall micro (tau 0.10),94.58,94.58,MATCH,
+DAVIS mean per-seq recall,94.2,94.2,MATCH,
+DAVIS sparsity,99.76,99.76,MATCH,
+DAVIS GT objects,13556,13556,MATCH,
+Middlebury recall micro (RE-IMPLEMENTATION),36.8,43.0,DIFFERS,not the original evaluator
+Middlebury GT regions,19,121,DIFFERS,
+B.1 fallback 0.5 recall,97.59,97.59,MATCH,
+B.1 fallback 0.5 mean area,94.43,94.43,MATCH,
+B.1 fallback 0.5 fallback rate,92.88,92.88,MATCH,
+B.1 fallback 0.6 recall,97.25,97.25,MATCH,
+B.1 fallback 0.6 mean area,93.67,93.67,MATCH,
+B.1 fallback 0.6 fallback rate,91.2,91.2,MATCH,
+B.1 fallback 0.7 recall,96.86,96.86,MATCH,
+B.1 fallback 0.7 mean area,93.02,93.02,MATCH,
+B.1 fallback 0.7 fallback rate,89.32,89.32,MATCH,
+B.1 fallback 0.8 recall,96.58,96.58,MATCH,
+B.1 fallback 0.8 mean area,91.73,91.73,MATCH,
+B.1 fallback 0.8 fallback rate,83.98,83.98,MATCH,
+B.1 fallback 0.9 recall,96.38,96.38,MATCH,
+B.1 fallback 0.9 mean area,90.48,90.48,MATCH,
+B.1 fallback 0.9 fallback rate,75.51,75.51,MATCH,
+B.1 fallback 1.0 recall,96.1,96.1,MATCH,
+B.1 fallback 1.0 mean area,89.88,89.88,MATCH,
+B.1 fallback 1.0 fallback rate,0.29,0.29,MATCH,
+Noise clean None recall,96.21,96.21,MATCH,
+Noise clean None mean ROI,89.86,89.86,MATCH,
+Noise GT objects,35709,35709,MATCH,
+Noise gaussian 40 recall,96.32,96.31,MATCH,
+Noise gaussian 40 mean ROI,89.97,89.89,DIFFERS,
+Noise rain 1.0 recall,99.35,99.38,MATCH,
+Noise rain 1.0 mean ROI,98.75,98.76,MATCH,
+Noise rain 2.0 recall,99.26,99.32,DIFFERS,
+Noise rain 2.0 mean ROI,98.34,98.36,MATCH,
+Noise shadow 0.5 recall,94.58,94.65,DIFFERS,
+Noise shadow 0.5 mean ROI,87.3,87.76,DIFFERS,
+Noise shadow 0.7 recall,91.38,91.74,DIFFERS,
+Noise shadow 0.7 mean ROI,84.69,84.46,DIFFERS,
+Frame-rate stride 1 fixed recall,96.76,96.21,DIFFERS,
+Frame-rate stride 1 fixed Temp-IoU,95.42,95.49,DIFFERS,
+Frame-rate stride 2 fixed recall,96.19,96.18,MATCH,
+Frame-rate stride 2 fixed Temp-IoU,94.01,94.13,DIFFERS,
+Frame-rate stride 2 FPS recall,95.3,95.75,DIFFERS,
+Frame-rate stride 2 FPS Temp-IoU,93.56,93.89,DIFFERS,
+Frame-rate stride 3 fixed recall,95.84,96.08,DIFFERS,
+Frame-rate stride 3 fixed Temp-IoU,93.2,93.24,MATCH,
+Frame-rate stride 3 FPS recall,94.84,95.47,DIFFERS,
+Frame-rate stride 3 FPS Temp-IoU,91.94,92.1,DIFFERS,
+OMS subtractive g/d,1.03,1.027,REPRODUCED 2026-12-14,"cloud CPU audit, Exp 41"
+OMS best divisive g/d,0.859,0.859,REPRODUCED 2026-12-14,"Exp 41c, sigma=4R eps=0.1"
+Synthetic parallax sweep,caption corrected,90.3% min ROI; 2.6e-5% px,REPRODUCED 2026-12-14,Exp 50; caption updated to fresh values
+Union box containment (5-px rule),96.14,96.19,MATCH,
+Union box (shipped ROI) area,71.83,89.58,DIFFERS,paper says raw/no padding
+Raw union box area (no padding),71.83,78.77,DIFFERS,
+Tile 8px d=12 containment (cov>=0.95),92.93,92.93,MATCH,
+Tile 8px d=12 area,73.43,79.23,DIFFERS,
+Tile 16px d=6 containment (cov>=0.95),93.38,93.38,MATCH,
+Tile 16px d=6 area,74.59,80.34,DIFFERS,
+Tile 32px d=3 containment (cov>=0.95),94.05,94.05,MATCH,
+Tile 32px d=3 area,76.75,82.34,DIFFERS,
+Switching always dilate containment,95.93,95.93,MATCH,always_dilate@35
+Switching always dilate area,84.09,84.09,MATCH,
+Switching always close containment,86.73,86.73,MATCH,always_close@45
+Switching always close area,68.49,68.49,MATCH,
+Switching per-sequence containment,91.17,91.17,MATCH,per_sequence tau=0.3
+Switching per-sequence area,72.88,72.88,MATCH,
+Switching per-frame containment,91.53,89.06,DIFFERS,per_frame    tau=0.1
+Switching per-frame area,73.43,70.5,DIFFERS,
+Switching per-region containment,91.43,90.01,DIFFERS,per_region   tau=0.5
+Switching per-region area,73.42,71.93,DIFFERS,

@@ -1,0 +1,14 @@
+
+# ===== attempt Mon Dec 14 10:44:29 2026
+# command: /usr/bin/python3 /content/RetiGate/reproducibility/cpu/middlebury_flowgt_reimpl.py --repo /content/RetiGate --root /content/RetiGate/data/middlebury --min-region-px 0 --out /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/middlebury_reimpl.csv
+   sequence  gt_regions  recalled  recall_pct  flow_fg_area_pct  frames_processed
+ Dimetrodon          50         0    0.000000         34.541378              23.0
+     Grove2           5         2   40.000000         45.315755               4.0
+     Grove3           4         3   75.000000         91.661133               4.0
+  Hydrangea          34        34  100.000000         28.338158               4.0
+RubberWhale          24        11   45.833333         49.176052               4.0
+     Urban2           1         1  100.000000         88.212891               4.0
+     Urban3           1         1  100.000000         92.612956               4.0
+      Venus           2         0    0.000000         74.181078              23.0
+      MICRO         121        52   42.975207               NaN               NaN
+# end Mon Dec 14 10:44:32 2026 exit=0 wall_s=2.7

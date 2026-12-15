@@ -1,0 +1,12 @@
+
+# ===== attempt Mon Dec 14 12:53:05 2026
+# command: /usr/bin/python3 /content/RetiGate/reproducibility/cpu/qualitative_demo.py --repo /content/RetiGate --out /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/demo --kitti /content/RetiGate/data/kitti/data_tracking_image --davis /content/RetiGate/data/davis/DAVIS --det figure --select kitti:0015:100:159 kitti:0007:200:259 davis:car-roundabout:10:69
+
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo11m.pt to 'yolo11m.pt': 13% ━╸────────── 5.2/38.8MB 51.9MB/s 0.1s<0.6s
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo11m.pt to 'yolo11m.pt': 75% ━━━━━━━━━─── 29.1/38.8MB 238.6MB/s 0.2s<0.0s
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo11m.pt to 'yolo11m.pt': 100% ━━━━━━━━━━━━ 38.8MB 161.8MB/s 0.2s
+wrote /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/demo/retigate_kitti_0015_f100-159.gif
+wrote /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/demo/retigate_kitti_0007_f200-259.gif
+wrote /content/drive/MyDrive/RetiGate_repro/run_20261214_101556/demo/retigate_davis_car-roundabout_f10-69.gif
+figure rows: 3
+# end Mon Dec 14 12:55:10 2026 exit=0 wall_s=125.1
